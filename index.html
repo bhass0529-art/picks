@@ -7,7 +7,10 @@
 <script>
 // Shows the latest Master Picker page. The cloud runs publish it to the gist; this page just loads the newest copy.
 const SRC = "https://gist.githubusercontent.com/bhass0529-art/a9d4797f1def55aa01959ab0eb549992/raw/master.html";
-fetch(SRC + "?t=" + Date.now(), {cache: "no-store"})
+const BASE = SRC.slice(0, SRC.lastIndexOf("/") + 1);
+const _fetch = window.fetch.bind(window);        // the page's own files (trends.json) live in the gist too
+window.fetch = (u, o) => _fetch(typeof u === "string" && !/^[a-z]+:|^\/\//i.test(u) ? BASE + u.replace(/^\.?\//, "") : u, o);
+_fetch(SRC + "?t=" + Date.now(), {cache: "no-store"})
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
   .then(html => { document.open(); document.write(html); document.close(); })
   .catch(() => { document.getElementById("msg").textContent = "Couldn't load the picks right now. Pull down to refresh in a minute."; });
